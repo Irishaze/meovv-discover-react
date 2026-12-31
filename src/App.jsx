@@ -2,6 +2,8 @@ import React, {useEffect, useState} from 'react';
 import {previewStudents} from './community.js';
 import {BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation} from 'react-router-dom';
 import StudentDirectory from './StudentDirectory.jsx';
+import {AuthProvider,RequireAuth,useAuth} from './AuthContext.jsx';
+import AuthForm from './AuthForm.jsx';
 import './App.css';
 
 const pages = ['Discover', 'Messages', 'Likes', 'Me'];
@@ -20,9 +22,13 @@ function ProfileCard({student, liked, toggle}) {
 }
 
 function NavBar() {
-  return <nav aria-label="Main">{pages.map(name =>
+  const {isLoggedIn,logout,loading} = useAuth();
+  return <><nav aria-label="Main">{pages.map(name =>
     <NavLink key={name} to={'/' + name.toLowerCase()}>{name}</NavLink>
-  )}</nav>;
+  )}</nav>
+    <div className="account-links">{!loading && (isLoggedIn
+      ? <button onClick={logout}>Log out</button>
+      : <><Link to="/login">Log in</Link><Link to="/signup">Sign up</Link></>)}</div></>;
 }
 
 function Discover({students, renderCards}) {
@@ -46,7 +52,8 @@ function Discover({students, renderCards}) {
 
 function CampusApp() {
   const {pathname} = useLocation();
-  const page = pathname === '/students' ? 'Student directory' : pages.find(name => '/' + name.toLowerCase() === pathname) || 'Discover';
+  const titles = {'/students':'Student directory','/login':'Log in','/signup':'Sign up'};
+  const page = titles[pathname] || pages.find(name => '/' + name.toLowerCase() === pathname) || 'Discover';
   const [likes, setLikes] = useState([]);
   useEffect(() => { document.title = 'Meovv · ' + page; }, [page]);
   function toggle(student) {
@@ -65,10 +72,12 @@ function CampusApp() {
         <Discover students={previewStudents} renderCards={renderCards} />
         <Link className="directory-link" to="/students">Browse campus directory →</Link>
       </>} />
-      <Route path="/students" element={<StudentDirectory renderCards={renderCards} />} />
+      <Route path="/students" element={<RequireAuth><StudentDirectory renderCards={renderCards} /></RequireAuth>} />
       <Route path="/likes" element={renderCards(likes, 'Tap a portrait in Discover to save it here.')} />
       <Route path="/messages" element={<p>No conversations yet.</p>} />
-      <Route path="/me" element={<p>Saved profiles: {likes.length}</p>} />
+      <Route path="/me" element={<RequireAuth><p>Saved profiles: {likes.length}</p></RequireAuth>} />
+      <Route path="/login" element={<AuthForm key="login" />} />
+      <Route path="/signup" element={<AuthForm key="signup" signup />} />
       <Route path="*" element={<Navigate replace to="/discover" />} />
     </Routes>
     <NavBar />
@@ -76,5 +85,5 @@ function CampusApp() {
 }
 
 export default function App() {
-  return <BrowserRouter><CampusApp /></BrowserRouter>;
+  return <BrowserRouter><AuthProvider><CampusApp /></AuthProvider></BrowserRouter>;
 }

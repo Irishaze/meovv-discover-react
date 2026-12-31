@@ -1,7 +1,6 @@
 import React, {useEffect, useState} from 'react';
 
-import AuthForm from './AuthForm.jsx';
-import {supabase} from './supabase.js';
+import {useAuth} from './AuthContext.jsx';
 
 const endpoint = (import.meta.env.VITE_API_URL || 'http://localhost:3001') + '/users/profiles';
 
@@ -19,11 +18,7 @@ async function getAllUsers(signal,token) {
 }
 
 export default function StudentDirectory({renderCards}) {
-  const [session,setSession] = useState(null);
-  useEffect(() => {
-    const listener = supabase?.auth.onAuthStateChange((_event,next) => setSession(next));
-    return () => listener?.data.subscription.unsubscribe();
-  }, []);
+  const {session} = useAuth();
   const [students, setStudents] = useState(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -35,7 +30,7 @@ export default function StudentDirectory({renderCards}) {
       .catch(reason => { if (!controller.signal.aborted) setError(reason.message); });
     return () => controller.abort();
   }, [attempt,session]);
-  if (!session) return <AuthForm />;
+
   if (error) return <div role="alert">{error} <button onClick={() => { setError(''); setAttempt(n => n + 1); }}>Retry</button></div>;
   if (!students) return <p role="status">Loading the campus directory…</p>;
   return renderCards(students, 'No students in the directory yet.');
