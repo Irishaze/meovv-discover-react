@@ -1,5 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {previewStudents} from './community.js';
+import {BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation} from 'react-router-dom';
+import StudentDirectory from './StudentDirectory.jsx';
 import './App.css';
 
 const pages = ['Discover', 'Messages', 'Likes', 'Me'];
@@ -17,9 +19,9 @@ function ProfileCard({student, liked, toggle}) {
   </article>;
 }
 
-function NavBar({page, navigate}) {
+function NavBar() {
   return <nav aria-label="Main">{pages.map(name =>
-    <button key={name} aria-current={page === name ? 'page' : undefined} onClick={() => navigate(name)}>{name}</button>
+    <NavLink key={name} to={'/' + name.toLowerCase()}>{name}</NavLink>
   )}</nav>;
 }
 
@@ -42,8 +44,9 @@ function Discover({students, renderCards}) {
   </>;
 }
 
-export default function App() {
-  const [page, navigate] = useState('Discover');
+function CampusApp() {
+  const {pathname} = useLocation();
+  const page = pathname === '/students' ? 'Student directory' : pages.find(name => '/' + name.toLowerCase() === pathname) || 'Discover';
   const [likes, setLikes] = useState([]);
   useEffect(() => { document.title = 'Meovv · ' + page; }, [page]);
   function toggle(student) {
@@ -57,10 +60,21 @@ export default function App() {
     )}</section>;
   }
   return <main><header><span>meovv</span><h1>{page}</h1></header>
-    {page === 'Discover' && <Discover students={previewStudents} renderCards={renderCards} />}
-    {page === 'Likes' && renderCards(likes, 'Tap a portrait in Discover to save it here.')}
-    {page === 'Messages' && <p>No conversations yet.</p>}
-    {page === 'Me' && <p>Saved profiles: {likes.length}</p>}
-    <NavBar page={page} navigate={navigate} />
+    <Routes>
+      <Route path="/discover" element={<>
+        <Discover students={previewStudents} renderCards={renderCards} />
+        <Link className="directory-link" to="/students">Browse campus directory →</Link>
+      </>} />
+      <Route path="/students" element={<StudentDirectory renderCards={renderCards} />} />
+      <Route path="/likes" element={renderCards(likes, 'Tap a portrait in Discover to save it here.')} />
+      <Route path="/messages" element={<p>No conversations yet.</p>} />
+      <Route path="/me" element={<p>Saved profiles: {likes.length}</p>} />
+      <Route path="*" element={<Navigate replace to="/discover" />} />
+    </Routes>
+    <NavBar />
   </main>;
+}
+
+export default function App() {
+  return <BrowserRouter><CampusApp /></BrowserRouter>;
 }

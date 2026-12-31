@@ -21,3 +21,4 @@ article p, aside { color: #554757; font-size: 12px; margin: 0; }
 .search { display: grid; gap: 4px; margin-top: 10px; font-size: 14px; }
 .search input { border-radius: 8px; border: 1px solid #a995ab; padding: 8px; }
 :focus-visible { outline: 3px solid #522780; outline-offset: 2px; }
+.directory-link { color: #4e2678; margin: 0 0 16px; font-size: 14px; }
