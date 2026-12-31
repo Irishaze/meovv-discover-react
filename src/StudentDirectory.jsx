@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 
-const endpoint = 'https://disc-assignment-5-users-api-aq7m.onrender.com/api/users';
+const endpoint = (import.meta.env.VITE_API_URL || 'http://localhost:3001') + '/users';
 
 async function getAllUsers(signal) {
   const response = await fetch(endpoint, {signal});
@@ -9,9 +9,9 @@ async function getAllUsers(signal) {
   if (!Array.isArray(users)) throw new Error('Unexpected directory response.');
   return users.map(user => ({
     id: 'api-' + user.id,
-    name: [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Student',
-    caption: [user.major, user.graduationYear].filter(Boolean).join(' · ') || user.bio || '',
-    image: user.profilePicture ? new URL(user.profilePicture, endpoint).href : '',
+    name: [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Student',
+    caption: user.major || '',
+    image: user.profile_picture_url ? new URL(user.profile_picture_url, endpoint).href : '',
   }));
 }
 
