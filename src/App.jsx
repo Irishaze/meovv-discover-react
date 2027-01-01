@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {previewStudents} from './community.js';
 import {BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation} from 'react-router-dom';
 import StudentDirectory from './StudentDirectory.jsx';
+import Me from './Me.jsx';
 import './App.css';
 
 const pages = ['Discover', 'Messages', 'Likes', 'Me'];
@@ -28,12 +29,14 @@ function NavBar() {
 function Discover({students, renderCards}) {
   const [category, setCategory] = useState('Filters');
   const [search, setSearch] = useState('');
+  const term = search.trim().toLowerCase();
+  const field = category.toLowerCase();
   const matches = students.filter(student =>
-    !search || (student[category] || '').toLowerCase().includes(search.trim().toLowerCase())
+    !term || (student[field] || '').toLowerCase().includes(term)
   );
   return <>
     <div className="filters" role="group" aria-label="Filter profiles">
-      {['Filters','Interests','Majors','Clubs'].map(name =>
+      {['Filters', 'Name', 'College', 'Hometown'].map(name =>
         <button key={name} aria-pressed={name === category} onClick={() => { setCategory(name); setSearch(''); }}>{name}</button>
       )}
     </div>
@@ -68,7 +71,7 @@ function CampusApp() {
       <Route path="/students" element={<StudentDirectory renderCards={renderCards} />} />
       <Route path="/likes" element={renderCards(likes, 'Tap a portrait in Discover to save it here.')} />
       <Route path="/messages" element={<p>No conversations yet.</p>} />
-      <Route path="/me" element={<p>Saved profiles: {likes.length}</p>} />
+      <Route path="/me" element={<Me likesCount={likes.length} />} />
       <Route path="*" element={<Navigate replace to="/discover" />} />
     </Routes>
     <NavBar />
