@@ -1,6 +1,6 @@
-# Meovv Discover
+# Meovv
 
-A standalone React implementation of the mobile campus discovery design.
+A standalone React implementation of the mobile campus app design.
 
 Run `npm ci` and `npm run dev`. Use `npm run build` for the production bundle.
 
