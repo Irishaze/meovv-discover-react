@@ -28,12 +28,14 @@ function NavBar() {
 function Discover({students, renderCards}) {
   const [category, setCategory] = useState('Filters');
   const [search, setSearch] = useState('');
+  const term = search.trim().toLowerCase();
+  const field = category.toLowerCase();
   const matches = students.filter(student =>
-    !search || (student[category] || '').toLowerCase().includes(search.trim().toLowerCase())
+    !term || (student[field] || '').toLowerCase().includes(term)
   );
   return <>
     <div className="filters" role="group" aria-label="Filter profiles">
-      {['Filters','Interests','Colleges','Clubs'].map(name =>
+      {['Filters', 'Name', 'College', 'Hometown'].map(name =>
         <button key={name} aria-pressed={name === category} onClick={() => { setCategory(name); setSearch(''); }}>{name}</button>
       )}
     </div>
