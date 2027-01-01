@@ -33,7 +33,7 @@ function Discover({students, renderCards}) {
   );
   return <>
     <div className="filters" role="group" aria-label="Filter profiles">
-      {['Filters','Interests','Majors','Clubs'].map(name =>
+      {['Filters','Interests','Colleges','Clubs'].map(name =>
         <button key={name} aria-pressed={name === category} onClick={() => { setCategory(name); setSearch(''); }}>{name}</button>
       )}
     </div>
