@@ -26,3 +26,17 @@ article p, aside { color: #554757; font-size: 12px; margin: 0; }
 .account-links a { color: #512884; }
 form label { display: grid; gap: 4px; margin-block: 12px; }
 form input { border: 1px solid #94789f; border-radius: 8px; padding: 9px; }
+
+.account-links button {
+  min-height: 44px;
+  padding: 8px 24px;
+  border: 1px solid #957aa5;
+  border-radius: 999px;
+  background: #f5eef8;
+  color: #50287a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.account-links button:hover { background: #e8d9f0; }
+.account-links button:active { background: #dcc7e7; }
